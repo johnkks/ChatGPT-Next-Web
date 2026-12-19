@@ -384,7 +384,7 @@ SiliconFlow API URL입니다.
 
 ## 요구 사항 (Requirements)
 
-NodeJS >= 18, Docker >= 20
+Node.js 22, Docker >= 20
 
 ## 개발 (Development)
 

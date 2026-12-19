@@ -378,7 +378,7 @@ SiliconFlow API URL.
 
 ## Requirements
 
-NodeJS >= 18, Docker >= 20
+Node.js 22, Docker >= 20
 
 ## Development
 
