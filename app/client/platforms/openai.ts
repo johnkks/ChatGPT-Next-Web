@@ -3,6 +3,7 @@
 import {
   ApiPath,
   OPENAI_BASE_URL,
+  OPENAI_LUNA_MODEL,
   DEFAULT_MODELS,
   OpenaiPath,
   Azure,
@@ -61,10 +62,11 @@ export interface RequestPayload {
   }[];
   stream?: boolean;
   model: string;
-  temperature: number;
-  presence_penalty: number;
-  frequency_penalty: number;
-  top_p: number;
+  temperature?: number;
+  presence_penalty?: number;
+  frequency_penalty?: number;
+  top_p?: number;
+  reasoning_effort?: "none";
   max_tokens?: number;
   max_completion_tokens?: number;
 }
@@ -201,6 +203,7 @@ export class ChatGPTApi implements LLMApi {
       options.config.model.startsWith("o3") ||
       options.config.model.startsWith("o4-mini");
     const isGpt5 =  options.config.model.startsWith("gpt-5");
+    const isLuna = modelConfig.model === OPENAI_LUNA_MODEL;
     if (isDalle3) {
       const prompt = getMessageTextContent(
         options.messages.slice(-1)?.pop() as any,
@@ -231,10 +234,17 @@ export class ChatGPTApi implements LLMApi {
         messages,
         stream: options.config.stream,
         model: modelConfig.model,
-        temperature: (!isO1OrO3 && !isGpt5) ? modelConfig.temperature : 1,
-        presence_penalty: !isO1OrO3 ? modelConfig.presence_penalty : 0,
-        frequency_penalty: !isO1OrO3 ? modelConfig.frequency_penalty : 0,
-        top_p: !isO1OrO3 ? modelConfig.top_p : 1,
+        ...(isLuna
+          ? {
+              reasoning_effort: "none",
+              max_completion_tokens: modelConfig.max_tokens,
+            }
+          : {
+              temperature: (!isO1OrO3 && !isGpt5) ? modelConfig.temperature : 1,
+              presence_penalty: !isO1OrO3 ? modelConfig.presence_penalty : 0,
+              frequency_penalty: !isO1OrO3 ? modelConfig.frequency_penalty : 0,
+              top_p: !isO1OrO3 ? modelConfig.top_p : 1,
+            }),
         // max_tokens: Math.max(modelConfig.max_tokens, 1024),
         // Please do not ask me why not send max_tokens, no reason, this param is just shit, I dont want to explain anymore.
       };
@@ -260,7 +270,7 @@ export class ChatGPTApi implements LLMApi {
 
 
       // add max_tokens to vision model
-      if (visionModel && !isO1OrO3 && ! isGpt5) {
+      if (visionModel && !isO1OrO3 && !isGpt5 && !isLuna) {
         requestPayload["max_tokens"] = Math.max(modelConfig.max_tokens, 4000);
       }
     }
