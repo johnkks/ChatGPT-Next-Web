@@ -42,7 +42,7 @@ describe("WebDAV endpoint validation", () => {
     return new NextRequest(url, { method });
   }
 
-  const params = { path: [STORAGE_KEY, "backup.json"] };
+  const params = Promise.resolve({ path: [STORAGE_KEY, "backup.json"] });
 
   test.each(internalAllowedWebDavEndpoints)(
     "accepts the built-in endpoint %s",
